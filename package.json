@@ -1,0 +1,11 @@
+{
+  "name": "acoustic-tube",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "serve": "node serve.mjs 8000",
+    "docs": "node docs/make-minimal-doc.mjs && node docs/figures/make-figures.mjs"
+  }
+}

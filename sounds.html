@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech sounds in the tube model</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#2a313c; --text:#e6edf3; --dim:#8b98a8; --warm:#ffa657; --cool:#58a6ff; --ok:#56d364; --hot:#ff7b72; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 system-ui,sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:rgba(13,17,23,.94); backdrop-filter:blur(6px); display:flex; align-items:center; gap:14px; padding:10px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header nav { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; }
+  header a, main a { color:var(--cool); text-decoration:none; }
+  header .sp { margin-left:auto; }
+  main { max-width:1100px; margin:0 auto; padding:18px 18px 80px; }
+  h2 { font-size:22px; margin:2.2em 0 .3em; padding-top:.4em; border-top:1px solid var(--line); }
+  h3 { font-size:15px; margin:1.4em 0 .3em; color:var(--warm); }
+  p, li { color:#d0d7de; max-width:78ch; }
+  code { background:#161b22; border-radius:4px; padding:.1em .35em; font:13px ui-monospace,monospace; }
+  .lead { font-size:17px; color:var(--text); }
+  table { border-collapse:collapse; margin:10px 0; font-size:13.5px; }
+  td, th { border:1px solid var(--line); padding:5px 10px; text-align:center; }
+  th { background:#161b22; color:var(--dim); font-weight:600; }
+  td.l, th.l { text-align:left; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:14px; margin-top:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; }
+  .card h4 { margin:0; display:flex; align-items:baseline; gap:8px; font-size:20px; }
+  .card h4 small { font-size:12px; color:var(--dim); font-weight:400; }
+  .card canvas { width:100%; display:block; background:#0a0d12; border-radius:6px; }
+  .card .cap { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; margin-top:2px; }
+  .card .facts { font:12px ui-monospace,monospace; color:var(--warm); line-height:1.5; }
+  .card .params { font:11.5px ui-monospace,monospace; color:var(--dim); line-height:1.5; }
+  .card p { font-size:13px; margin:2px 0; }
+  button.play { background:var(--ok); color:#04210b; border:0; border-radius:6px; padding:5px 12px; font:inherit; font-weight:600; cursor:pointer; align-self:flex-start; }
+  button.play:hover { filter:brightness(1.1); }
+  .callout { background:#161b22; border-left:3px solid var(--warm); padding:8px 14px; border-radius:0 8px 8px 0; margin:12px 0; }
+  .ok { color:var(--ok); } .part { color:var(--warm); } .no { color:var(--hot); }
+  .eq { font-family:ui-monospace,monospace; color:var(--warm); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Speech sounds in the tube model</h1>
+  <nav>
+    <a href="#map">map</a><a href="#vowels">vowels</a><a href="#nasals">nasals</a><a href="#plosives">plosives</a><a href="#fricatives">fricatives</a>
+    <a href="#approximants">approximants</a><a href="#glottal">/h/ &amp; whisper</a><a href="#missing">not modelled</a>
+  </nav>
+  <span class="sp"><a href="index.html">← synthesiser</a> · <a href="lab.html">tube lab</a> · <a href="waves.html">waves</a> · <a href="filters.html">digital filter</a> · <a href="docs/index.html">theory</a></span>
+</header>
+<main id="main"></main>
+<script type="module" src="src/sounds.js"></script>
+</body>
+</html>

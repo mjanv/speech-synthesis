@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tube lab — N sections, any shape</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#2a313c; --text:#e6edf3; --dim:#8b98a8; --warm:#ffa657; --cool:#58a6ff; --ok:#56d364; --hot:#ff7b72; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:10px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header .sub { color:var(--dim); font-size:12px; }
+  header a { color:var(--cool); text-decoration:none; font-size:12px; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:14px; padding:14px 18px; }
+  @media (max-width:1050px){ main{grid-template-columns:1fr;} }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .panel h2 { font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--dim); margin:0 0 8px; font-weight:600; }
+  canvas { width:100%; display:block; border-radius:6px; background:#0a0d12; }
+  #tube { height:380px; cursor:crosshair; touch-action:none; }
+  .row { display:grid; grid-template-columns:1fr 2fr; gap:14px; margin-top:14px; }
+  @media (max-width:800px){ .row{grid-template-columns:1fr;} }
+  .row canvas { height:180px; }
+  .col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+  button, select { background:#21262d; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 10px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--dim); }
+  button.on { background:var(--warm); color:#111; border-color:var(--warm); }
+  button.primary { background:var(--ok); color:#04210b; border-color:var(--ok); font-weight:600; }
+  .slider { display:grid; grid-template-columns:1fr 64px; gap:0 8px; align-items:center; margin:5px 0; }
+  .slider label { grid-column:1/3; color:var(--dim); font-size:12px; }
+  .slider output { text-align:right; font:12px ui-monospace,monospace; }
+  input[type=range] { width:100%; accent-color:var(--warm); }
+  .chips { display:flex; flex-wrap:wrap; gap:5px; }
+  .chips button { padding:2px 8px; font-size:12px; }
+  .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .field { display:grid; grid-template-columns:110px 1fr; gap:8px; align-items:center; margin:6px 0; font-size:12px; color:var(--dim); }
+  .field select { width:100%; }
+  #info { font:12px ui-monospace,monospace; color:var(--warm); line-height:1.6; }
+  .hint { color:var(--dim); font-size:12px; margin:6px 0 0; }
+  kbd { background:#21262d; border:1px solid var(--line); border-radius:4px; padding:0 4px; font:11px ui-monospace,monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tube lab</h1>
+  <span class="sub">N sections, each with its own area — no speech constraints</span>
+  <button id="start" class="primary">▶ Start audio</button>
+  <label class="sub">volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.6" style="width:90px"></label>
+  <a href="index.html">← speech synthesiser</a>
+  <a href="waves.html">Waves in a tube</a>
+  <a href="docs/index.html" target="_blank">Theory →</a>
+</header>
+<main>
+  <div class="col">
+    <section class="panel">
+      <h2>Tube — one column per section · drag to set its area · colour = pressure · lane below = reflection coefficients r<sub>i</sub></h2>
+      <canvas id="tube"></canvas>
+      <div id="info" style="margin-top:6px"></div>
+    </section>
+    <div class="row">
+      <section class="panel"><h2>Waveform</h2><canvas id="scope"></canvas></section>
+      <section class="panel">
+        <h2>Spectrum · live FFT (grey) vs analytic transfer function (orange)</h2>
+        <canvas id="spec"></canvas>
+        <div class="bar" style="margin-top:6px"><span class="sub" style="color:var(--dim);font-size:12px">frequency range</span><select id="range"><option value="1">full (0 – fs/2)</option><option value="0.25">0 – 6 kHz</option><option value="0.0625">0 – 1.5 kHz</option></select></div>
+      </section>
+    </div>
+  </div>
+  <div class="col">
+    <section class="panel">
+      <h2>Sections</h2>
+      <div class="bar"><button id="minus">−</button><button id="plus">+</button><span id="nlabel" style="font:15px ui-monospace,monospace"></span></div>
+      <div class="slider" style="margin-top:8px"><label>Number of sections N</label><input id="n" type="range" min="1" max="64" step="1"><output id="nout"></output></div>
+      <div class="field"><span>Section length Δx</span><select id="dx"></select></div>
+      <h2 style="margin-top:10px">Shape presets</h2>
+      <div class="chips" id="presets"></div>
+      <p class="hint">Changing N resamples the current shape. <kbd>Shift</kbd>+drag sets all sections to the same area.</p>
+    </section>
+    <section class="panel">
+      <h2>Play</h2>
+      <div class="bar"><button id="ping">● Ping (one impulse)</button><button id="hold">Hold source</button></div>
+      <div class="field"><span>Source</span><select id="source"><option value="pulse">glottal pulse train</option><option value="clicks">click train</option><option value="noise">white noise</option></select></div>
+      <div id="sliders"></div>
+      <p class="hint"><kbd>Space</kbd> hold source · <kbd>P</kbd> ping · ping a tube to hear (and see in the waveform) its ringing</p>
+    </section>
+    <section class="panel">
+      <h2>Ends</h2>
+      <div class="slider"><label>Glottal end reflection r<sub>g</sub>  (+1 closed ↔ −1 open)</label><input id="rg" type="range" min="0" max="1000"><output id="rgout"></output></div>
+      <div class="field"><span>Lip end</span><select id="lip"><option value="radiating">radiating (Flanagan Γ)</option><option value="open">ideal open (Γ = −1)</option><option value="matched">matched / absorbing (Γ = 0)</option></select></div>
+    </section>
+  </div>
+</main>
+<script type="module" src="src/lab.js"></script>
+</body>
+</html>
